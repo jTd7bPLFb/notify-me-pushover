@@ -1,0 +1,12 @@
+# secrets and runtime state -- never commit
+.env
+*.jsonl
+notifyhook.log
+
+# python
+__pycache__/
+*.pyc
+
+# editors / OS
+*.swp
+.DS_Store

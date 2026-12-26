@@ -1,0 +1,26 @@
+# Caddy snippet for notifyhook.
+# Add inside your existing site block, or as its own site.
+
+example.com {
+    # notify-me posts here. Only this path is exposed.
+    handle /hook {
+        reverse_proxy 127.0.0.1:8099
+    }
+    handle /health {
+        reverse_proxy 127.0.0.1:8099
+    }
+    # everything else 404 on this host, if this site is dedicated
+    handle {
+        respond "not found" 404
+    }
+}
+
+# Notes:
+# - notifyhook binds 127.0.0.1:8099; Caddy terminates TLS.
+# - Do NOT enable request-body logging for /hook if the message text is
+#   sensitive -- the body IS the SMS text. notifyhook logs it to
+#   /var/log/notifyhook/notifyhook.jsonl (0600, root-owned dir).
+# - If you want the endpoint internet-reachable only via VPN, skip this
+#   snippet entirely and reach 127.0.0.1:8099 over the VPN/tunnel.
+# - The phone must reach this host over HTTPS. notify-me has no way to
+#   pin a cert, so use a real Let's Encrypt cert on a real FQDN.

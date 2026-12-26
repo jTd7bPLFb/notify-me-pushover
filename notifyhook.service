@@ -1,0 +1,30 @@
+[Unit]
+Description=notifyhook -- notify-me webhook receiver -> Pushover
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/notifyhook/notifyhook.py /etc/notifyhook/.env
+Restart=always
+RestartSec=2
+User=notifyhook
+Group=notifyhook
+
+# Hardening. No SystemCallFilter -- see note below.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/notifyhook
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=64M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target
+
+# NOTE on SystemCallFilter: do NOT add it. A previous project on this box
+# broke under SystemCallFilter=@system-service (obscura, python V8 runtime);
+# the sandbox is not worth the debugging. Same for IPAddressDeny: it did not
+# actually block egress as expected on this kernel.
